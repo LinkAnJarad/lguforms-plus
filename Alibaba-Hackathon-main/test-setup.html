@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Setup Checker</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .test {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .pending {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+        }
+
+        .success {
+            background: #d4edda;
+            border: 1px solid #28a745;
+        }
+
+        .error {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔧 Setup Checker</h1>
+
+    <div id="test1" class="test pending">
+        <h3>Test 1: Check Apache</h3>
+        <p id="test1-result">Checking...</p>
+    </div>
+
+    <div id="test2" class="test pending">
+        <h3>Test 2: Check Database API</h3>
+        <p id="test2-result">Waiting...</p>
+    </div>
+
+    <div id="test3" class="test pending">
+        <h3>Test 3: Test Signup API</h3>
+        <p id="test3-result">Waiting...</p>
+    </div>
+
+    <script>
+        async function test1() {
+            try {
+                const response = await fetch('http://localhost/Hackathon/Alibaba/Alibaba-Hackathon/api/test_connection.php');
+                if (response.ok) {
+                    document.getElementById('test1').className = 'test success';
+                    document.getElementById('test1-result').innerHTML = '✅ Apache is running! Database connection file is accessible.';
+                    test2();
+                } else {
+                    throw new Error('HTTP ' + response.status);
+                }
+            } catch (error) {
+                document.getElementById('test1').className = 'test error';
+                document.getElementById('test1-result').innerHTML = `
+                    ❌ Apache is NOT running or path is wrong!<br><br>
+                    <strong>Error:</strong> ${error.message}<br><br>
+                    <strong>Fix:</strong><br>
+                    1. Open XAMPP Control Panel<br>
+                    2. Click START on Apache<br>
+                    3. Refresh this page
+                `;
+            }
+        }
+
+        async function test2() {
+            try {
+                const response = await fetch('http://localhost/Hackathon/Alibaba/Alibaba-Hackathon/api/test_connection.php');
+                const text = await response.text();
+
+                if (text.includes('Successfully connected')) {
+                    document.getElementById('test2').className = 'test success';
+                    document.getElementById('test2-result').innerHTML = '✅ Database is connected!';
+                    test3();
+                } else if (text.includes('Connection error')) {
+                    document.getElementById('test2').className = 'test error';
+                    document.getElementById('test2-result').innerHTML = `
+                        ❌ Database connection failed!<br><br>
+                        <strong>Fix:</strong><br>
+                        1. Open XAMPP Control Panel<br>
+                        2. Click START on MySQL<br>
+                        3. Run: setup_database.bat<br>
+                        4. Refresh this page
+                    `;
+                } else {
+                    document.getElementById('test2').className = 'test success';
+                    document.getElementById('test2-result').innerHTML = '⚠️ Partial success - check details';
+                    test3();
+                }
+            } catch (error) {
+                document.getElementById('test2').className = 'test error';
+                document.getElementById('test2-result').innerHTML = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function test3() {
+            try {
+                const testData = {
+                    firstName: "Test",
+                    lastName: "User",
+                    email: "test" + Date.now() + "@example.com",
+                    phone: "09123456789",
+                    password: "Test@123",
+                    verificationType: "id-scan"
+                };
+
+                const response = await fetch('http://localhost/Hackathon/Alibaba/Alibaba-Hackathon/api/signup.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('test3').className = 'test success';
+                    document.getElementById('test3-result').innerHTML = `
+                        ✅ Signup API works!<br><br>
+                        Created user: ${testData.email}<br>
+                        User ID: ${result.userId}<br><br>
+                        <strong>Your React app should work now!</strong>
+                    `;
+                } else {
+                    document.getElementById('test3').className = 'test error';
+                    document.getElementById('test3-result').innerHTML = `
+                        ❌ Signup failed: ${result.message}<br><br>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('test3').className = 'test error';
+                document.getElementById('test3-result').innerHTML = `
+                    ❌ Signup API error!<br><br>
+                    <strong>Error:</strong> ${error.message}<br><br>
+                    This means the API file has issues. Check the error logs.
+                `;
+            }
+        }
+
+        // Start tests
+        test1();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,15 @@
+# FastAPI core
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.6
+pydantic-settings>=2.0
+python-dotenv>=1.0.0
+
+# File handling
+python-multipart>=0.0.9
+
+# AI and PDF processing
+openai>=1.66.0
+Pillow>=10.0.0
+PyPDFForm>=1.4.0
+
